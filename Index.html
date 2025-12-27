@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>100 Interjections with Meaning, Example & Audio</title>
+  <style>
+    :root{
+      --bg:#f3f7ff; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+      --border:#d7e2ff; --btn:#2563eb; --btn2:#0f172a;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family: Arial, sans-serif; background:var(--bg); color:var(--text);}
+    .wrap{max-width:980px; margin:0 auto; padding:14px;}
+    h1{margin:8px 0 2px; text-align:center; font-size:1.6rem}
+    .sub{margin:0 0 12px; text-align:center; color:var(--muted); font-size:.95rem}
+    .controls{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center;
+      background:#fff; border:1px solid var(--border); border-radius:14px; padding:10px;
+      box-shadow:0 2px 10px rgba(0,0,0,.06);
+    }
+    .controls .pill{
+      display:flex; gap:8px; align-items:center; padding:8px 10px; border:1px solid var(--border);
+      border-radius:999px; background:#f8fbff;
+      font-size:.95rem;
+    }
+    select, button{
+      font-size:1rem; border-radius:10px; border:1px solid var(--border); padding:8px 10px;
+      background:#fff;
+    }
+    button{cursor:pointer;}
+    .btn{
+      background:var(--btn); color:#fff; border:1px solid rgba(0,0,0,.05);
+      padding:9px 14px; border-radius:12px;
+    }
+    .btn:disabled{opacity:.5; cursor:not-allowed}
+    .btn2{
+      background:var(--btn2); color:#fff; border:1px solid rgba(0,0,0,.05);
+      padding:9px 14px; border-radius:12px;
+    }
+    .pageInfo{font-weight:700}
+    .grid{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:12px;
+    }
+    @media(max-width:720px){ .grid{grid-template-columns:1fr;} }
+    .card{
+      background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden;
+      box-shadow:0 2px 10px rgba(0,0,0,.06);
+      display:flex; flex-direction:column;
+      min-height: 320px;
+    }
+    .img{
+      width:100%; height:160px; display:block; background:#eaf2ff;
+    }
+    .content{padding:12px}
+    .wordRow{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .word{font-size:1.25rem; font-weight:800}
+    .meaning{margin:6px 0 6px; color:#111827}
+    .example{margin:0; color:var(--muted); line-height:1.35}
+    .small{font-size:.86rem; color:var(--muted)}
+    .audioBtn{
+      display:inline-flex; align-items:center; gap:8px;
+      background:#fff; border:1px solid var(--border);
+      padding:8px 10px; border-radius:12px;
+    }
+    .footerNote{
+      margin:12px 0 0; text-align:center; color:var(--muted); font-size:.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>100 Interjections (Meaning + Visual + Example + Audio)</h1>
+    <p class="sub">4 interjections per page • Click 🔊 to hear pronunciation (uses your browser voice)</p>
+
+    <div class="controls">
+      <button id="prevBtn" class="btn2">⬅ Previous</button>
+
+      <div class="pill">
+        <span class="pageInfo" id="pageInfo">Page 1 / 25</span>
+      </div>
+
+      <button id="nextBtn" class="btn2">Next ➡</button>
+
+      <div class="pill">
+        <span class="small">Go to:</span>
+        <select id="pageSelect" aria-label="Go to page"></select>
+      </div>
+
+      <button id="voiceBtn" class="btn" title="Try to pick a clear English voice">🎙️ Set English Voice</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <p class="footerNote">
+      Tip: Host this file on <b>GitHub Pages</b> and embed the URL in Google Sites (Insert → Embed → By URL).
+    </p>
+  </div>
+
+<script>
+/* ---------------------------
+   1) DATA: 100 INTERJECTIONS
+   --------------------------- */
+const items = [
+  // Surprise / Shock
+  {w:"Wow!", m:"shows surprise/admiration", e:"Wow! That magic trick was amazing!", emo:"😮"},
+  {w:"Oh!", m:"shows surprise or realization", e:"Oh! I forgot my keys.", emo:"💡"},
+  {w:"Oh no!", m:"shows worry or regret", e:"Oh no! I missed the bus.", emo:"😟"},
+  {w:"Oops!", m:"small mistake", e:"Oops! I spilled the water.", emo:"💦"},
+  {w:"Aha!", m:"sudden understanding", e:"Aha! Now I understand the rule.", emo:"🧠"},
+  {w:"Gosh!", m:"mild surprise", e:"Gosh! It’s already late.", emo:"😲"},
+  {w:"Goodness!", m:"mild shock", e:"Goodness! That was close!", emo:"😳"},
+  {w:"Heavens!", m:"strong surprise", e:"Heavens! What happened here?", emo:"🌤️"},
+  {w:"Holy cow!", m:"strong surprise (informal)", e:"Holy cow! That car is fast!", emo:"🐄"},
+  {w:"Yikes!", m:"fear or shock", e:"Yikes! The dog is barking loudly!", emo:"😬"},
+
+  // Joy / Approval
+  {w:"Yay!", m:"happiness", e:"Yay! We won the match!", emo:"🎉"},
+  {w:"Hooray!", m:"joy/celebration", e:"Hooray! It’s a holiday!", emo:"🥳"},
+  {w:"Bravo!", m:"praise for a performance", e:"Bravo! You sang beautifully!", emo:"👏"},
+  {w:"Great!", m:"approval", e:"Great! Your answer is correct.", emo:"✅"},
+  {w:"Awesome!", m:"strong approval", e:"Awesome! This game is fun.", emo:"🔥"},
+  {w:"Fantastic!", m:"very good", e:"Fantastic! You did it!", emo:"🌟"},
+  {w:"Excellent!", m:"very good", e:"Excellent! Keep it up.", emo:"🏅"},
+  {w:"Hurrah!", m:"joy/cheer", e:"Hurrah! The team scored!", emo:"🏆"},
+  {w:"Yippee!", m:"happy excitement", e:"Yippee! I got a gift!", emo:"🎁"},
+  {w:"Well done!", m:"praise", e:"Well done! You finished first.", emo:"🥇"},
+
+  // Pain / Discomfort
+  {w:"Ouch!", m:"pain", e:"Ouch! That hurt my finger!", emo:"🤕"},
+  {w:"Ow!", m:"pain (short)", e:"Ow! The tea is too hot!", emo:"🔥"},
+  {w:"Ah!", m:"pain or relief", e:"Ah! My leg is cramped.", emo:"🦵"},
+  {w:"Eek!", m:"fear/pain", e:"Eek! A needle!", emo:"😱"},
+  {w:"Ugh!", m:"disgust/annoyance", e:"Ugh! This smells bad.", emo:"🤢"},
+  {w:"Yuck!", m:"disgust", e:"Yuck! The milk is spoiled.", emo:"🥛"},
+  {w:"Phew!", m:"relief", e:"Phew! That was a close call.", emo:"😮‍💨"},
+  {w:"Aww!", m:"sympathy/cuteness", e:"Aww! The baby is so cute!", emo:"🥺"},
+  {w:"Brr!", m:"feeling cold", e:"Brr! It’s freezing outside!", emo:"❄️"},
+  {w:"Grr!", m:"anger", e:"Grr! My phone battery died!", emo:"😤"},
+
+  // Calling / Attention
+  {w:"Hey!", m:"get attention", e:"Hey! Wait for me!", emo:"👋"},
+  {w:"Hi!", m:"greeting", e:"Hi! How are you?", emo:"🙂"},
+  {w:"Hello!", m:"greeting", e:"Hello! Welcome to class.", emo:"📚"},
+  {w:"Yo!", m:"informal greeting/call", e:"Yo! What’s up?", emo:"😎"},
+  {w:"Listen!", m:"ask to pay attention", e:"Listen! This is important.", emo:"👂"},
+  {w:"Look!", m:"draw attention", e:"Look! A rainbow!", emo:"🌈"},
+  {w:"Shh!", m:"ask for silence", e:"Shh! The baby is sleeping.", emo:"🤫"},
+  {w:"Hush!", m:"be quiet", e:"Hush! Don’t make noise.", emo:"🤐"},
+  {w:"Stop!", m:"command to stop", e:"Stop! Don’t run.", emo:"🛑"},
+  {w:"Help!", m:"call for help", e:"Help! I can’t lift this.", emo:"🆘"},
+
+  // Agreement / Understanding
+  {w:"Yes!", m:"agreement", e:"Yes! I understand.", emo:"👍"},
+  {w:"Yeah!", m:"informal yes", e:"Yeah! Let’s go.", emo:"👌"},
+  {w:"Okay!", m:"agreement/acceptance", e:"Okay! I will do it.", emo:"✅"},
+  {w:"Sure!", m:"agreement", e:"Sure! I can help you.", emo:"🤝"},
+  {w:"Right!", m:"agreement/confirmation", e:"Right! That’s correct.", emo:"✔️"},
+  {w:"Exactly!", m:"strong agreement", e:"Exactly! That is my point.", emo:"🎯"},
+  {w:"Indeed!", m:"yes; certainly", e:"Indeed! It is true.", emo:"🧐"},
+  {w:"Uh-huh!", m:"informal yes", e:"Uh-huh! I heard you.", emo:"🙂"},
+  {w:"Mm-hmm!", m:"informal yes", e:"Mm-hmm! Go on.", emo:"😌"},
+  {w:"Got it!", m:"understanding", e:"Got it! I will remember.", emo:"🧠"},
+
+  // Disagreement / Refusal
+  {w:"No!", m:"disagreement/refusal", e:"No! I don’t agree.", emo:"👎"},
+  {w:"Nope!", m:"informal no", e:"Nope! Not today.", emo:"🙅"},
+  {w:"Nah!", m:"informal no", e:"Nah! I’m fine.", emo:"😅"},
+  {w:"Never!", m:"strong refusal", e:"Never! I won’t do that.", emo:"🚫"},
+  {w:"Wait!", m:"stop for a moment", e:"Wait! I forgot something.", emo:"✋"},
+  {w:"Hold on!", m:"pause a moment", e:"Hold on! I’m coming.", emo:"⏳"},
+  {w:"Stop it!", m:"tell someone to stop", e:"Stop it! Don’t tease him.", emo:"🛑"},
+  {w:"Enough!", m:"stop; that’s sufficient", e:"Enough! No more noise.", emo:"🔇"},
+  {w:"No way!", m:"strong refusal", e:"No way! That’s impossible.", emo:"🙅‍♂️"},
+  {w:"Not again!", m:"annoyance", e:"Not again! The power went off.", emo:"😣"},
+
+  // Thinking / Hesitation
+  {w:"Uh...", m:"hesitation", e:"Uh... I don’t know the answer.", emo:"🤔"},
+  {w:"Um...", m:"hesitation", e:"Um... can you repeat?", emo:"😶"},
+  {w:"Er...", m:"hesitation", e:"Er... I’m not sure.", emo:"😬"},
+  {w:"Hmm...", m:"thinking", e:"Hmm... let me think.", emo:"🧠"},
+  {w:"Well...", m:"pause before speaking", e:"Well... I will try.", emo:"🙂"},
+  {w:"So...", m:"start/explain", e:"So... here is the plan.", emo:"🗺️"},
+  {w:"Actually...", m:"correction/clarify", e:"Actually... I meant tomorrow.", emo:"📝"},
+  {w:"Seriously?", m:"surprise/doubt", e:"Seriously? You did that?", emo:"😲"},
+  {w:"Really?", m:"doubt/surprise", e:"Really? Is it true?", emo:"❓"},
+  {w:"Ah-ha!", m:"found something", e:"Ah-ha! I found my pen!", emo:"🖊️"},
+
+  // Encouragement / Motivation
+  {w:"Come on!", m:"encouragement", e:"Come on! You can do it!", emo:"💪"},
+  {w:"Go!", m:"encouragement", e:"Go! Run faster!", emo:"🏃"},
+  {w:"Keep going!", m:"encouragement", e:"Keep going! Don’t stop!", emo:"🚀"},
+  {w:"Good luck!", m:"wish success", e:"Good luck! For your exam.", emo:"🍀"},
+  {w:"Congrats!", m:"congratulations", e:"Congrats! You got the job.", emo:"🎉"},
+  {w:"Cheer up!", m:"be happy", e:"Cheer up! Everything will be fine.", emo:"😊"},
+  {w:"Well!", m:"admiration/attention", e:"Well! That was smart.", emo:"🧠"},
+  {w:"Nice!", m:"approval", e:"Nice! Your drawing is great.", emo:"🎨"},
+  {w:"Super!", m:"very good", e:"Super! You finished early.", emo:"🌟"},
+  {w:"Great job!", m:"praise", e:"Great job! Keep practicing.", emo:"🏅"},
+
+  // Surprise / Reaction (More)
+  {w:"Whoa!", m:"strong surprise", e:"Whoa! That was fast!", emo:"😮"},
+  {w:"Alas!", m:"sadness/regret (formal)", e:"Alas! The hero is gone.", emo:"😔"},
+  {w:"Hurray!", m:"joy/cheer", e:"Hurray! We are winners!", emo:"🏆"},
+  {w:"Eww!", m:"strong disgust", e:"Eww! That looks terrible.", emo:"🤢"},
+  {w:"Ahem!", m:"get attention politely", e:"Ahem! May I speak now?", emo:"🎤"},
+  {w:"Hmm!", m:"thinking or doubt", e:"Hmm! This seems difficult.", emo:"🤨"},
+  {w:"Oh dear!", m:"worry/sympathy", e:"Oh dear! Are you okay?", emo:"🥺"},
+  {w:"My goodness!", m:"surprise", e:"My goodness! What a big cake!", emo:"🎂"},
+  {w:"Huh?", m:"confusion", e:"Huh? What did you say?", emo:"❓"},
+  {w:"Ah yes!", m:"realization", e:"Ah yes! I remember now.", emo:"💡"}
+];
+
+/* ---------------------------
+   2) VISUAL: SVG (ALWAYS WORKS)
+   --------------------------- */
+function svgDataUrl(word, emoji){
+  const bg1 = "#eaf2ff", bg2="#ffffff", stroke="#cfe0ff";
+  const safeWord = escapeHtml(word);
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="800" height="420">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${bg1}"/>
+        <stop offset="1" stop-color="${bg2}"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="800" height="420" rx="28" fill="url(#g)"/>
+    <rect x="26" y="26" width="748" height="368" rx="22" fill="#ffffff" stroke="${stroke}" stroke-width="6"/>
+    <text x="400" y="175" text-anchor="middle" font-size="120" font-family="Arial">${emoji}</text>
+    <text x="400" y="285" text-anchor="middle" font-size="64" font-weight="800" fill="#0f172a" font-family="Arial">${safeWord}</text>
+    <text x="400" y="335" text-anchor="middle" font-size="24" fill="#6b7280" font-family="Arial">Express • React • Feel</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg.trim());
+}
+
+/* ---------------------------
+   3) PAGINATION (4 per page)
+   --------------------------- */
+const perPage = 4;
+const totalPages = Math.ceil(items.length / perPage);
+let currentPage = 1;
+
+const grid = document.getElementById("grid");
+const pageInfo = document.getElementById("pageInfo");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const pageSelect = document.getElementById("pageSelect");
+const voiceBtn = document.getElementById("voiceBtn");
+
+for(let p=1; p<=totalPages; p++){
+  const opt = document.createElement("option");
+  opt.value = p;
+  opt.textContent = `Page ${p}`;
+  pageSelect.appendChild(opt);
+}
+
+/* ---------------------------
+   4) AUDIO (Web Speech API)
+   --------------------------- */
+let preferredVoice = null;
+
+function pickEnglishVoice(){
+  const voices = speechSynthesis.getVoices() || [];
+  const english = voices.filter(v => /en/i.test(v.lang));
+  preferredVoice =
+    english.find(v => /female|zira|susan|samantha|google|microsoft/i.test(v.name)) ||
+    english.find(v => /en-US/i.test(v.lang)) ||
+    english[0] ||
+    null;
+
+  if(preferredVoice){
+    alert(`Selected voice: ${preferredVoice.name} (${preferredVoice.lang})`);
+  } else {
+    alert("No English voice found. Audio may not work on this device/browser.");
+  }
+}
+
+function speak(text){
+  if(!("speechSynthesis" in window)){
+    alert("SpeechSynthesis is not supported in this browser.");
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.95;
+  u.pitch = 1.0;
+
+  const voices = speechSynthesis.getVoices() || [];
+  if(preferredVoice) u.voice = preferredVoice;
+  else {
+    const en = voices.find(v => /en-US/i.test(v.lang)) || voices.find(v => /en/i.test(v.lang));
+    if(en) u.voice = en;
+  }
+  speechSynthesis.speak(u);
+}
+
+voiceBtn.addEventListener("click", pickEnglishVoice);
+window.speechSynthesis.onvoiceschanged = () => { if(!preferredVoice) pickEnglishVoice(); };
+
+/* ---------------------------
+   5) RENDER
+   --------------------------- */
+function render(){
+  const start = (currentPage - 1) * perPage;
+  const pageItems = items.slice(start, start + perPage);
+
+  grid.innerHTML = "";
+  pageItems.forEach((it) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.className = "img";
+    img.alt = it.w + " interjection visual";
+    img.src = svgDataUrl(it.w, it.emo);
+
+    const content = document.createElement("div");
+    content.className = "content";
+
+    const wordRow = document.createElement("div");
+    wordRow.className = "wordRow";
+
+    const word = document.createElement("div");
+    word.className = "word";
+    word.textContent = it.w;
+
+    const audio = document.createElement("button");
+    audio.className = "audioBtn";
+    audio.innerHTML = "🔊 Audio";
+    audio.title = "Hear pronunciation";
+    audio.addEventListener("click", () => {
+      speak(`${it.w} ${it.e}`);
+    });
+
+    wordRow.appendChild(word);
+    wordRow.appendChild(audio);
+
+    const meaning = document.createElement("div");
+    meaning.className = "meaning";
+    meaning.innerHTML = `<b>Meaning:</b> ${escapeHtml(it.m)}`;
+
+    const example = document.createElement("p");
+    example.className = "example";
+    example.innerHTML = `<b>Example:</b> ${escapeHtml(it.e)}`;
+
+    content.appendChild(wordRow);
+    content.appendChild(meaning);
+    content.appendChild(example);
+
+    card.appendChild(img);
+    card.appendChild(content);
+    grid.appendChild(card);
+  });
+
+  pageInfo.textContent = `Page ${currentPage} / ${totalPages}`;
+  prevBtn.disabled = currentPage === 1;
+  nextBtn.disabled = currentPage === totalPages;
+  pageSelect.value = String(currentPage);
+  location.hash = `page=${currentPage}`;
+}
+
+prevBtn.addEventListener("click", () => { if(currentPage > 1){ currentPage--; render(); } });
+nextBtn.addEventListener("click", () => { if(currentPage < totalPages){ currentPage++; render(); } });
+pageSelect.addEventListener("change", () => { currentPage = Number(pageSelect.value); render(); });
+
+/* ---------------------------
+   6) HELPERS
+   --------------------------- */
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+// Load page from hash if available
+(function init(){
+  const m = (location.hash || "").match(/page=(\d+)/);
+  if(m){
+    const p = Number(m[1]);
+    if(p >= 1 && p <= totalPages) currentPage = p;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
